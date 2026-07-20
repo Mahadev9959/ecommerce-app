@@ -6,15 +6,30 @@ pipeline {
              echo 'Checking out develop branch'
           }
        }
-       stage('Build') {
+       stage('Build Docker Image') {
           steps {
-             echo 'Building ecommerce application'
+             sh 'sudo docker build -t ecommerce-frontend:dev ./frontend'
           }
        }
-       stage('Deploy') {
+       stage('Stop Old Container') {
           steps {
-             echo 'Deploying to DEV environment'
+             sh 'sudo docker stop ecommerce-frontend || true'
           }
        }
-   }
- }
+      stage('Remove Old Container'){
+         steps {
+            sh 'sudo docker rm ecommerce-frontend || true'
+         }
+      }
+     stage('Deploy to DEV') {
+        steps {
+           sh 'sudo docker run -d --name ecommerce-frontend -p 80:80 ecommerce-frontend:dev'
+        }
+     }
+     stage('Verify Deployement') {
+        steps {
+           sh 'sudo docker ps'
+        }
+     }
+  }
+}
